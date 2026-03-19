@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Nomeações - CMC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root { --cmc-blue: #004a8d; --light-bg: #f8f9fa; }
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .navbar-cmc { background: white; border-bottom: 4px solid var(--cmc-blue); padding: 10px 0; margin-bottom: 20px; }
+        .logo-img { height: 85px; width: auto; }
+        
+        .nav-tabs .nav-link { color: #666; font-weight: bold; border: none; padding: 12px 25px; cursor: pointer; }
+        .nav-tabs .nav-link.active { color: var(--cmc-blue); border-bottom: 3px solid var(--cmc-blue); background: white; }
+        
+        .card-form { border: none; border-radius: 0 0 12px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); padding: 30px; background: white; }
+        .secao-form { background: var(--light-bg); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #e9ecef; }
+        .titulo-agrupador { font-size: 0.85rem; font-weight: 800; color: var(--cmc-blue); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+        /* Estilo PDF Profissional - Ajuste de Espaçamento */
+        .pdf-container { display: none; width: 210mm; background: white; font-family: "Arial", sans-serif; color: #000; }
+        .pdf-page { border: 1px solid #333; border-radius: 12px; margin: 5mm; padding: 8mm 12mm; min-height: 280mm; position: relative; }
+        .pdf-header-grid { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .pdf-logo { width: 90px; }
+        .pdf-header-text { text-align: left; border-left: 1px solid #eee; padding-left: 15px; }
+        .pdf-titulo-doc { font-size: 11pt; font-weight: 900; color: #000; text-transform: uppercase; display: block; }
+        
+        /* Grade Compacta Arredondada */
+        .grid-dados { width: 100%; border: 0.8px solid #000; border-radius: 10px; overflow: hidden; margin-bottom: 5px; border-collapse: separate; border-spacing: 0; }
+        .grid-row { display: flex; border-bottom: 0.5px solid #000; font-size: 7.5pt; line-height: 1.1; }
+        .grid-row:last-child { border-bottom: none; }
+        .grid-row:nth-child(even) { background-color: #f7f7f7; }
+        .label-c { font-weight: bold; padding: 4px 8px; border-right: 0.8px solid #000; width: 150px; flex-shrink: 0; text-transform: uppercase; font-size: 6.5pt; background: #f2f2f2; display: flex; align-items: center; }
+        .valor-c { padding: 4px 8px; flex-grow: 1; color: #000; display: flex; align-items: center; word-break: break-all; }
+        .lgpd-txt { font-size: 6pt; text-align: justify; border: 0.5px solid #ccc; padding: 6px; margin-top: 5px; line-height: 1.1; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar-cmc">
+    <div class="container d-flex align-items-center justify-content-between">
+        <img src="brasao_cmc.png" alt="Logo CMC" class="logo-img">
+        <h4 class="mb-0 fw-bold">Gestão de Nomeações</h4>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <ul class="nav nav-tabs container" id="abasPrincipal" role="tablist">
+        <li class="nav-item"><button class="nav-link active" id="f1-tab" data-bs-toggle="tab" data-bs-target="#tabF1">FORMULÁRIO 1</button></li>
+        <li class="nav-item"><button class="nav-link" id="f2-tab" data-bs-toggle="tab" data-bs-target="#tabF2">FORMULÁRIO 2 (CADASTRO)</button></li>
+    </ul>
+
+    <div class="tab-content shadow-sm">
+        <div class="tab-pane fade show active" id="tabF1">
+            <div class="card-form">
+                <form id="formF1" class="row g-3">
+                    <div class="col-md-6"><label class="form-label fw-bold">Vereador(a)</label><input type="text" id="f1_ver" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label fw-bold">Nomeado(a)</label><input type="text" id="f1_nom" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Lotação</label><select id="f1_lot" class="form-select" onchange="filtCargos()"><option value="">Carregando...</option></select></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Cargo</label><select id="f1_car" class="form-select" onchange="vincSim()"><option value="">Selecione...</option></select></div>
+                    <div class="col-md-2"><label class="form-label fw-bold">Símbolo</label><input type="text" id="f1_sim" class="form-control bg-light" readonly></div>
+                    <div class="col-md-2"><label class="form-label fw-bold">Início</label><input type="date" id="f1_dat" class="form-control" required></div>
+                    <div class="col-12 text-end mt-4"><button type="button" onclick="gerarF1()" class="btn btn-primary px-5">GERAR F1</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabF2">
+            <div class="card-form">
+                <form id="formF2">
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-person-vcard"></i> Identificação Pessoal</div>
+                        <div class="row g-3">
+                            <div class="col-md-5"><label class="form-label fw-bold">Nome Completo</label><input type="text" id="f2_nome" class="form-control" required></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f2_nasc" class="form-control" required></div>
+                            <div class="col-md-2"><label class="form-label fw-bold">Estado Civil</label><input type="text" id="f2_civil" class="form-control"></div>
+                            <div class="col-md-2"><label class="form-label fw-bold">Raça/Cor</label><input type="text" id="f2_cor" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Naturalidade</label><input type="text" id="f2_nat" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Nacionalidade</label><input type="text" id="f2_nac" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Doador órgãos?</label><select id="f2_doa" class="form-select"><option>Sim</option><option>Não</option></select></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Escolaridade</label><input type="text" id="f2_esc" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-geo-alt"></i> Contato e Endereço</div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label fw-bold">Endereço</label><input type="text" id="f2_end" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Bairro</label><input type="text" id="f2_bai" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">CEP</label><input type="text" id="f2_cep" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Cidade/Estado</label><input type="text" id="f2_cid" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Celular</label><input type="text" id="f2_cel" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Email</label><input type="email" id="f2_mai" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-file-earmark-lock"></i> Documentação</div>
+                        <div class="row g-3">
+                            <div class="col-md-3"><label class="form-label fw-bold">RG</label><input type="text" id="f2_rg" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">CPF</label><input type="text" id="f2_cpf" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">PIS/PASEP</label><input type="text" id="f2_pis" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">CTPS (Nº/Série)</label><input type="text" id="f2_ctp" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Título Eleitor</label><input type="text" id="f2_tit" class="form-control"></div>
+                            <div class="col-md-2"><label class="form-label fw-bold">Zona</label><input type="text" id="f2_zon" class="form-control"></div>
+                            <div class="col-md-2"><label class="form-label fw-bold">Seção</label><input type="text" id="f2_sec" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Deficiência?</label><input type="text" id="f2_pcd" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-people"></i> Família e Dependentes</div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label fw-bold">Filiação 1 (Pai/Mãe)</label><input type="text" id="f2_pa1" class="form-control"></div>
+                            <div class="col-md-6"><label class="form-label fw-bold">Filiação 2 (Pai/Mãe)</label><input type="text" id="f2_pa2" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Cônjuge</label><input type="text" id="f2_con" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">CPF Cônjuge</label><input type="text" id="f2_ccpf" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Nasc. Cônjuge</label><input type="date" id="f2_cnas" class="form-control"></div>
+                            
+                            <div class="col-12 mt-2"><h6 class="fw-bold border-bottom pb-1">Dependentes (Até 5):</h6></div>
+                            <div class="col-md-5"><input type="text" id="f2_h1n" class="form-control mb-1" placeholder="Nome Filho 1"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h1d" class="form-control mb-1"></div>
+                            <div class="col-md-4"><input type="text" id="f2_h1c" class="form-control mb-1" placeholder="CPF"></div>
+                            
+                            <div class="col-md-5"><input type="text" id="f2_h2n" class="form-control mb-1" placeholder="Nome Filho 2"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h2d" class="form-control mb-1"></div>
+                            <div class="col-md-4"><input type="text" id="f2_h2c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-5"><input type="text" id="f2_h3n" class="form-control mb-1" placeholder="Nome Filho 3"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h3d" class="form-control mb-1"></div>
+                            <div class="col-md-4"><input type="text" id="f2_h3c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-5"><input type="text" id="f2_h4n" class="form-control mb-1" placeholder="Nome Filho 4"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h4d" class="form-control mb-1"></div>
+                            <div class="col-md-4"><input type="text" id="f2_h4c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-5"><input type="text" id="f2_h5n" class="form-control mb-1" placeholder="Nome Filho 5"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h5d" class="form-control mb-1"></div>
+                            <div class="col-md-4"><input type="text" id="f2_h5c" class="form-control mb-1" placeholder="CPF"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 text-end mt-2"><button type="button" onclick="gerarF2()" class="btn btn-success px-5">GERAR F2 COMPLETO</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pdfF2" class="pdf-container">
+    <div class="pdf-page">
+        <div class="pdf-header-grid">
+            <img src="brasao_cmc.png" class="pdf-logo">
+            <div class="pdf-header-text">
+                <span class="pdf-titulo-doc">Dados Cadastrais para Nomeação</span>
+                <span style="font-size: 8pt; color: #666; text-transform: uppercase;">Câmara Municipal de Curitiba</span>
+            </div>
+        </div>
+        <div class="grid-dados">
+            <div class="grid-row"><div class="label-c">Nome Completo</div><div id="o2_nome" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Nasc / Civil / Cor</div><div id="o2_basico" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Natural / Nacional</div><div id="o2_origem" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Endereço</div><div id="o2_end" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Bairro / Cidade</div><div id="o2_loc" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Email / Celular</div><div id="o2_cont" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">RG / CPF / PIS</div><div id="o2_docs" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Título / ZS / CTPS</div><div id="o2_trab" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Filiação</div><div id="o2_fili" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Cônjuge / Escolar</div><div id="o2_fam" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">PCD / Doador?</div><div id="o2_saude" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 1</div><div id="o2_d1" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 2</div><div id="o2_d2" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 3</div><div id="o2_d3" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 4</div><div id="o2_d4" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 5</div><div id="o2_d5" class="valor-c"></div></div>
+        </div>
+        <div class="lgpd-txt">CONSENTIMENTO: Ao assinar o presente termo, consinto e concordo que a Câmara Municipal de Curitiba tome decisões referentes ao tratamento de dados pessoais conforme a Lei nº 13.709/2018 (LGPD)[cite: 63].</div>
+        <div style="text-align:right; margin-top:15px; font-size:10pt">Curitiba, <span id="o2_hoje"></span>.</div>
+        <div style="margin-top:35px; text-align:center"><div style="border-top:1px solid #000; width:300px; margin:0 auto"></div><span style="font-size:8pt; font-weight:bold; text-transform:uppercase">Assinatura do Nomeado [cite: 67]</span></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTfbQGQlpSRzsc_RJ4BaZ-qjgJvcA6qduKX5EmgKSqVyNTzPcxvLJviA0JF0J3D1zf5Y7D8XZ5GctEc/pub?gid=0&single=true&output=csv';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-_oRbU67eLg1uG7-DQzLQVvVQDPrhN8Lnen8bkv1Akw5_42y008LOyAABAJaWNphfGA/exec';
+    let db = [];
+
+    async function init() {
+        try {
+            const r = await fetch(CSV_URL + `&t=${Date.now()}`);
+            const t = await r.text();
+            db = t.split('\n').slice(1).map(l => {
+                const c = l.split(',');
+                return { lot: c[0]?.trim(), car: c[1]?.trim(), sim: c[2]?.trim() };
+            }).filter(i => i.lot);
+            const s = document.getElementById('f1_lot');
+            [...new Set(db.map(x => x.lot))].forEach(x => s.innerHTML += `<option value="${x}">${x}</option>`);
+        } catch(e) { console.error(e); }
+    }
+
+    function filtCargos() {
+        const l = document.getElementById('f1_lot').value;
+        const s = document.getElementById('f1_car');
+        s.innerHTML = '<option value="">Selecione...</option>';
+        db.filter(x => x.lot === l).forEach(x => s.innerHTML += `<option value="${x.car}">${x.car}</option>`);
+    }
+
+    function vincSim() {
+        const f = db.find(x => x.lot === document.getElementById('f1_lot').value && x.car === document.getElementById('f1_car').value);
+        document.getElementById('f1_sim').value = f ? f.sim : '';
+    }
+
+    function formatData(v) { return v ? new Date(v).toLocaleDateString('pt-BR', {timeZone:'UTC'}) : ''; }
+
+    function gerarF2() {
+        document.getElementById('o2_nome').innerText = document.getElementById('f2_nome').value;
+        document.getElementById('o2_basico').innerText = `${formatData(document.getElementById('f2_nasc').value)} | ${document.getElementById('f2_civil').value} | Cor: ${document.getElementById('f2_cor').value}`;
+        document.getElementById('o2_origem').innerText = `${document.getElementById('f2_nat').value} / ${document.getElementById('f2_nac').value}`;
+        document.getElementById('o2_end').innerText = document.getElementById('f2_end').value;
+        document.getElementById('o2_loc').innerText = `${document.getElementById('f2_bai').value} - ${document.getElementById('f2_cid').value} | CEP: ${document.getElementById('f2_cep').value}`;
+        document.getElementById('o2_cont').innerText = `${document.getElementById('f2_mai').value} | Cel: ${document.getElementById('f2_cel').value}`;
+        document.getElementById('o2_docs').innerText = `RG: ${document.getElementById('f2_rg').value} | CPF: ${document.getElementById('f2_cpf').value} | PIS: ${document.getElementById('f2_pis').value}`;
+        document.getElementById('o2_trab').innerText = `Tít: ${document.getElementById('f2_tit').value} (Z:${document.getElementById('f2_zon').value} S:${document.getElementById('f2_sec').value}) | CTPS: ${document.getElementById('f2_ctp').value}`;
+        document.getElementById('o2_fili').innerText = `${document.getElementById('f2_pa1').value} / ${document.getElementById('f2_pa2').value}`;
+        document.getElementById('o2_fam').innerText = `${document.getElementById('f2_con').value} (CPF: ${document.getElementById('f2_ccpf').value}) | Esc: ${document.getElementById('f2_esc').value}`;
+        document.getElementById('o2_saude').innerText = `PCD: ${document.getElementById('f2_pcd').value} | Doador: ${document.getElementById('f2_doa').value}`;
+        
+        for(let i=1; i<=5; i++){
+            const n = document.getElementById(`f2_h${i}n`).value;
+            const d = formatData(document.getElementById(`f2_h${i}d`).value);
+            const c = document.getElementById(`f2_h${i}c`).value;
+            document.getElementById(`o2_d${i}`).innerText = n ? `${n} (${d}) CPF: ${c}` : '---';
+        }
+
+        document.getElementById('o2_hoje').innerText = new Date().toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
+        
+        const doc = document.getElementById('pdfF2');
+        doc.style.display = 'block';
+        html2pdf().from(doc).set({ margin:0, filename:'Formulario_2.pdf', html2canvas:{scale:2} }).save().then(() => {
+            doc.style.display='none';
+            const payload = { tipoForm: "F2", nome: document.getElementById('f2_nome').value, nasc: document.getElementById('f2_nasc').value, civil: document.getElementById('f2_civil').value, natural: document.getElementById('f2_nat').value, nacional: document.getElementById('f2_nac').value, cor: document.getElementById('f2_cor').value, doador: document.getElementById('f2_doa').value, end: document.getElementById('f2_end').value, bairro: document.getElementById('f2_bai').value, cep: document.getElementById('f2_cep').value, cidade: document.getElementById('f2_cid').value, celular: document.getElementById('f2_cel').value, email: document.getElementById('f2_mai').value, rg: document.getElementById('f2_rg').value, cpf: document.getElementById('f2_cpf').value, pis: document.getElementById('f2_pis').value, ctps: document.getElementById('f2_ctp').value, titulo: document.getElementById('f2_tit').value, zona: document.getElementById('f2_zon').value, secao: document.getElementById('f2_sec').value, pcd: document.getElementById('f2_pcd').value, pai: document.getElementById('f2_pa1').value, mae: document.getElementById('f2_pa2').value, conjuge: document.getElementById('f2_con').value, escolaridade: document.getElementById('f2_esc').value, d1n: document.getElementById('f2_h1n').value, d1d: document.getElementById('f2_h1d').value, d1c: document.getElementById('f2_h1c').value };
+            fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', body: JSON.stringify(payload) });
+        });
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
